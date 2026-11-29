@@ -4,6 +4,8 @@ description: 基于 <a href="https://github.com/swagger-api/swagger-ui" target="
 ---
 <script src="https://cdn.jsdelivr.net/npm/swagger-ui-dist/swagger-ui-bundle.js" data-pjax></script>
 
+<style id="set-light-theme"></style>
+
 <script data-pjax>
   if (!customElements.get("load-swagger-ui")) {
     class LoadSwaggerUI extends HTMLElement {
@@ -20,7 +22,7 @@ description: 基于 <a href="https://github.com/swagger-api/swagger-ui" target="
         swaggerDiv.innerText = "如果这里什么也没有，请";
         const link = document.createElement('a');
         link.href = "javascript:void(0)";
-        link.click = () => this.loadSwaggerUI();
+        link.addEventListener("click", () => this.loadSwaggerUI());
         link.innerText = "刷新";
         swaggerDiv.appendChild(link);
         swaggerDiv.append("页面");
@@ -28,7 +30,7 @@ description: 基于 <a href="https://github.com/swagger-api/swagger-ui" target="
         this.loadSwaggerUI();
       }
       loadSwaggerUI() {
-        if (this.isLoading) {
+        if (this.isLoading || typeof SwaggerUIBundle === "undefined") {
           return;
         }
         try {
@@ -40,15 +42,21 @@ description: 基于 <a href="https://github.com/swagger-api/swagger-ui" target="
             deepLinking: true,
             queryConfigEnabled: true
           });
-          const inner = document.querySelector(".main-inner");
-          if (inner instanceof HTMLElement) {
-            inner.style.background = "white";
-            inner.style.colorScheme = "light";
-          }
-          const title = document.querySelector(".post-title");
-          if (title instanceof HTMLElement) {
-            title.style.color = "#555";
-          }
+          const setLightTheme = document.getElementById("set-light-theme");
+          setLightTheme.textContent = `
+            .main-inner {
+              background: white;
+              color-scheme: light;
+            }
+
+            .post-title {
+              color: #555;
+            }
+
+            .post-description a {
+              color: #555;
+            }
+          `;
         }
         catch (error) {
           console.error(error);
@@ -67,10 +75,6 @@ description: 基于 <a href="https://github.com/swagger-api/swagger-ui" target="
 <style>
   @import "https://cdn.jsdelivr.net/npm/swagger-ui-dist/swagger-ui.css";
 
-  .post-description a {
-    color: #555;
-  }
-
   .load-swagger-ui a.link {
     border-bottom: 0;
   }
@@ -79,8 +83,8 @@ description: 基于 <a href="https://github.com/swagger-api/swagger-ui" target="
     background: none;
   }
 
-  .load-swagger-ui .highlight-code code, 
-  .load-swagger-ui .highlight-code pre{
+  .load-swagger-ui .highlight-code code,
+  .load-swagger-ui .highlight-code pre {
     color: #dcdcdc;
   }
 
