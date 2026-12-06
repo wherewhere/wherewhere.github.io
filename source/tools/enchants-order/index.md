@@ -623,14 +623,21 @@ sitemap: false
             if (value) {
               const wanted = LZString.decompressFromEncodedURIComponent(value);
               if (wanted) {
-                const list = JSON.parse(wanted)
-                if (Array.isArray(list)) {
-                  this.wantedList = list;
+                try {
+                  const list = JSON.parse(wanted)
+                  if (Array.isArray(list)) {
+                    this.wantedList = list;
+                    return;
+                  }
+                }
+                catch (ex) {
+                  console.error(ex);
                 }
               }
             }
           }
         }
+        this.wantedList = [];
       },
       setSettings(wantedList) {
         const settings = {};
