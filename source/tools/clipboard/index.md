@@ -497,7 +497,7 @@ sitemap: false
 </script>
 
 <style>
-  @import "https://cdn.jsdelivr.net/gh/microsoft/fluentui-blazor@dev/src/Core/Components/Label/FluentInputLabel.razor.css";
+  @import "https://cdn.jsdelivr.net/gh/microsoft/fluentui-blazor@archive-v4/src/Core/Components/Label/FluentInputLabel.razor.css";
 
   #vue-app {
     --settings-card-padding: calc(var(--design-unit) * 4px);
