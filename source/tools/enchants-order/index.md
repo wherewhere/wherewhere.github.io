@@ -220,7 +220,7 @@ sitemap: false
           惩罚等级: {{ result.Penalty }} | 最高所需等级: {{ result.MaxExperience }}
           <span v-if="result.IsTooExpensive" style="color: var(--accent-foreground-rest)">过于昂贵！</span>
         </template>
-        <div class="setting-expander-content-grid" style="font-family: var(--font-monospace);">
+        <div class="settings-expander-content-grid" style="font-family: var(--font-monospace);">
           <pre class="unset">{{ readSteps(result.Steps) }}</pre>
         </div>
       </settings-expander>
@@ -245,19 +245,19 @@ sitemap: false
 <template id="settings-presenter-template">
   <div class="settings-presenter" v-fill-color="fillColor">
     <div class="header-root">
-      <div class="icon-holder" v-check-solt="$slots.icon">
+      <div class="icon-holder" v-check-slot="$slots.icon">
         <slot name="icon"></slot>
       </div>
       <div class="header-panel">
-        <span v-check-solt="$slots.header">
+        <span v-check-slot="$slots.header">
           <slot name="header"></slot>
         </span>
-        <span class="description" v-check-solt="$slots.description">
+        <span class="description" v-check-slot="$slots.description">
           <slot name="description"></slot>
         </span>
       </div>
     </div>
-    <div class="content-presenter" v-check-solt="$slots.default">
+    <div class="content-presenter" v-check-slot="$slots.default">
       <slot></slot>
     </div>
   </div>
@@ -312,10 +312,10 @@ sitemap: false
 
 <template id="settings-group-template">
   <div class="settings-group">
-    <div class="header-presenter" v-check-solt="$slots.header">
+    <div class="header-presenter" v-check-slot="$slots.header">
       <slot name="header"></slot>
     </div>
-    <div class="items-presenter" v-check-solt="$slots.default">
+    <div class="items-presenter" v-check-slot="$slots.default">
       <slot></slot>
     </div>
   </div>
@@ -666,10 +666,10 @@ sitemap: false
     unmounted() {
       removeEventListener("hashchange", this.loadSettings);
     }
-  }).directive("check-solt",
+  }).directive("check-slot",
     (element, binding) => {
       if (element instanceof HTMLElement) {
-        const solt = binding.value;
+        const slot = binding.value;
         function setDisplay(value) {
           if (value) {
             if (element.style.display === "none") {
@@ -680,19 +680,17 @@ sitemap: false
             element.style.display = "none";
           }
         }
-        if (typeof solt === "undefined") {
-          return setDisplay(false);
-        }
-        else if (typeof solt === "function") {
-          const value = solt();
+        if (typeof slot === "function") {
+          const value = slot();
           if (value instanceof Array) {
             const result = value.some(x => {
-              if (typeof x === "object") {
+              if (x && typeof x === "object") {
                 if (typeof x.type === "symbol") {
                   const children = x.children;
                   return children === "v-if" ? false
-                    : typeof children === "string" || children instanceof Array ? !!children.length
-                      : !!children;
+                    : typeof children === "string" ? !!children.trimStart().length
+                      : children instanceof Array ? !!children.length
+                        : !!children;
                 }
                 else {
                   return true;
@@ -967,6 +965,8 @@ sitemap: false
     display: flex;
     flex-direction: column;
     margin: 0 calc(var(--design-unit) * 6px) 0 0;
+    word-wrap: break-word;
+    word-break: break-word;
   }
 
   .settings-presenter span.description {
@@ -1096,7 +1096,7 @@ sitemap: false
     padding: var(--settings-expander-header-padding);
   }
 
-  .settings-expander div.setting-expander-content-grid {
+  .settings-expander div.settings-expander-content-grid {
     padding: var(--settings-expander-item-padding);
   }
 

@@ -92,7 +92,7 @@ sitemap: false
             用于生成 UUID 的命名空间与内容。
           </template>
           <div>
-            <settings-card class="default-setting-expander-item">
+            <settings-card class="default-settings-expander-item">
               <template #header>
                 <h4 id="uuid-generate-name-namespace" class="unset">命名空间</h4>
               </template>
@@ -104,7 +104,7 @@ sitemap: false
               </template>
               <fluent-text-field v-model="option.namespace"></fluent-text-field>
             </settings-card>
-            <settings-card class="default-setting-expander-item">
+            <settings-card class="default-settings-expander-item">
               <template #header>
                 <h4 id="uuid-generate-name-content" class="unset">内容</h4>
               </template>
@@ -226,19 +226,19 @@ sitemap: false
 <template id="settings-presenter-template">
   <div class="settings-presenter" v-fill-color="fillColor">
     <div class="header-root">
-      <div class="icon-holder" v-check-solt="$slots.icon">
+      <div class="icon-holder" v-check-slot="$slots.icon">
         <slot name="icon"></slot>
       </div>
       <div class="header-panel">
-        <span v-check-solt="$slots.header">
+        <span v-check-slot="$slots.header">
           <slot name="header"></slot>
         </span>
-        <span class="description" v-check-solt="$slots.description">
+        <span class="description" v-check-slot="$slots.description">
           <slot name="description"></slot>
         </span>
       </div>
     </div>
-    <div class="content-presenter" v-check-solt="$slots.default">
+    <div class="content-presenter" v-check-slot="$slots.default">
       <slot></slot>
     </div>
   </div>
@@ -526,10 +526,10 @@ sitemap: false
         }
       }
     }
-  ).directive("check-solt",
+  ).directive("check-slot",
     (element, binding) => {
       if (element instanceof HTMLElement) {
-        const solt = binding.value;
+        const slot = binding.value;
         function setDisplay(value) {
           if (value) {
             if (element.style.display === "none") {
@@ -540,19 +540,17 @@ sitemap: false
             element.style.display = "none";
           }
         }
-        if (typeof solt === "undefined") {
-          return setDisplay(false);
-        }
-        else if (typeof solt === "function") {
-          const value = solt();
+        if (typeof slot === "function") {
+          const value = slot();
           if (value instanceof Array) {
             const result = value.some(x => {
-              if (typeof x === "object") {
+              if (x && typeof x === "object") {
                 if (typeof x.type === "symbol") {
                   const children = x.children;
                   return children === "v-if" ? false
-                    : typeof children === "string" || children instanceof Array ? !!children.length
-                      : !!children;
+                    : typeof children === "string" ? !!children.trimStart().length
+                      : children instanceof Array ? !!children.length
+                        : !!children;
                 }
                 else {
                   return true;
@@ -750,6 +748,8 @@ sitemap: false
     display: flex;
     flex-direction: column;
     margin: 0 calc(var(--design-unit) * 6px) 0 0;
+    word-wrap: break-word;
+    word-break: break-word;
   }
 
   .settings-presenter span.description {
@@ -842,7 +842,7 @@ sitemap: false
     padding: var(--settings-expander-header-padding);
   }
 
-  .settings-expander .default-setting-expander-item {
+  .settings-expander .default-settings-expander-item {
     background: none;
     border: none;
     border-top: 1px solid var(--neutral-stroke-layer-rest);
@@ -850,19 +850,19 @@ sitemap: false
     box-shadow: none;
   }
 
-  .settings-expander .default-setting-expander-item:first-child {
+  .settings-expander .default-settings-expander-item:first-child {
     border-top: none;
   }
 
-  .settings-expander .default-setting-expander-item .presenter {
+  .settings-expander .default-settings-expander-item .presenter {
     padding: calc(var(--design-unit) * 2px) calc((var(--base-height-multiplier) + 1 + var(--density)) * var(--design-unit) * 1px) calc(var(--design-unit) * 2px) calc((var(--base-horizontal-spacing-multiplier) * 12 - var(--design-unit) * 1.5) * 1px + var(--type-ramp-base-line-height));
   }
 
-  .settings-expander .default-setting-expander-item:first-child .presenter {
+  .settings-expander .default-settings-expander-item:first-child .presenter {
     padding-top: 0;
   }
 
-  .settings-expander .default-setting-expander-item:last-child .presenter {
+  .settings-expander .default-settings-expander-item:last-child .presenter {
     padding-bottom: 0;
   }
 </style>
